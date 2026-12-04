@@ -408,6 +408,7 @@ function whatsapp(job){
   if(j.status==="READY")msg="Hello "+j.customerName+", your "+dev+" (Token #"+j.token+") is ready for pickup. Repair charge ₹"+amt+". — Cityikon Mobiles";
   else if(j.status==="DELIVERED")msg="Hello "+j.customerName+", thank you! Your "+dev+" (Token #"+j.token+") has been delivered. Total ₹"+j.finalCharge+". — Cityikon Mobiles";
   else if(j.status==="WAITING PART")msg="Hello "+j.customerName+", update on your "+dev+" (Token #"+j.token+"): we are arranging the required part and will update you soon. — Cityikon Mobiles";
+  else if(j.status==="IN PROGRESS")msg="Hello "+j.customerName+", your "+dev+" (Token #"+j.token+") is now under repair. We'll let you know as soon as it's ready. — Cityikon Mobiles";
   else msg="Hello "+j.customerName+", we have received your "+dev+" (Token #"+j.token+") for repair. Estimate ₹"+amt+". We'll update you soon. — Cityikon Mobiles";
   window.open("https://wa.me/"+intl+"?text="+encodeURIComponent(msg),"_blank");
 }
