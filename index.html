@@ -415,13 +415,14 @@ function whatsapp(job){
   var intl=digits.length===10?("91"+digits):digits;
   var dev=j.brand||"your device";var amt=(j.status==="DELIVERED")?j.finalCharge:j.estimate;
   var nm=j.customerName||"there";
-  var sig="\n\n— Cityikon Mobiles  📱 9596547195";
+  var sig="\n\nCityikon Mobiles  📱 9596547195";
+  var disc="\n\n⚠️ Please collect within 30 days. After 30 days, the device is kept at the owner's risk and Cityikon Mobiles cannot be held responsible for any loss or damage.";
   var msg;
-  if(j.status==="READY")msg="Hi "+nm+" 🎉\nYour "+dev+" is ready for pickup!\n🎫 Token: #"+j.token+"\n💰 Repair charge: ₹"+amt+"\n\nPlease collect it at your convenience."+sig;
-  else if(j.status==="DELIVERED")msg="Hi "+nm+" 🙏\nThank you! Your "+dev+" (Token #"+j.token+") has been delivered.\n💰 Total paid: ₹"+j.finalCharge+"\n\nWe hope you're happy with the service — see you again!"+sig;
+  if(j.status==="READY")msg="Hi "+nm+" 🎉\nYour "+dev+" is ready for pickup!\n🎫 Token: #"+j.token+"\n💰 Repair charge: ₹"+amt+"\n\nPlease collect it at your convenience."+disc+sig;
+  else if(j.status==="DELIVERED")msg="Hi "+nm+" 🙏\nThank you! Your "+dev+" (Token #"+j.token+") has been delivered.\n💰 Total paid: ₹"+j.finalCharge+"\n\nWe hope you're happy with the service. See you again!"+sig;
   else if(j.status==="WAITING PART")msg="Hi "+nm+" 👋\nQuick update on your "+dev+" (Token #"+j.token+"):\nWe're arranging the required part and will resume the repair shortly. Thanks for your patience!"+sig;
-  else if(j.status==="IN PROGRESS")msg="Hi "+nm+" 👋\nGood news — your "+dev+" is now being repaired.\n🎫 Token: #"+j.token+"\nWe'll let you know the moment it's ready."+sig;
-  else msg="Hi "+nm+" 👋\nWe've received your "+dev+" for repair.\n🎫 Token: #"+j.token+"\n💰 Estimate: ₹"+amt+"\n\nWe'll keep you updated. Thank you for choosing Cityikon Mobiles!"+sig;
+  else if(j.status==="IN PROGRESS")msg="Hi "+nm+" 👋\nGood news! Your "+dev+" is now being repaired.\n🎫 Token: #"+j.token+"\nWe'll let you know the moment it's ready."+sig;
+  else msg="Hi "+nm+" 👋\nWe've received your "+dev+" for repair.\n🎫 Token: #"+j.token+"\n💰 Estimate: ₹"+amt+"\n\nWe'll keep you updated. Thank you for choosing Cityikon Mobiles!"+disc+sig;
   window.open("https://wa.me/"+intl+"?text="+encodeURIComponent(msg),"_blank");
 }
 function callCustomer(){var d=(current.customerPhone||"").replace(/\s/g,"");if(!d){toast("No phone number");return}window.location.href="tel:"+d}
