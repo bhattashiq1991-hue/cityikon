@@ -183,6 +183,7 @@
     <div class="sechd">Repair</div>
     <div class="field"><label>Problem / fault</label><textarea id="fFault" placeholder="What needs fixing"></textarea></div>
     <div class="field"><label>Estimate (₹)</label><input id="fEst" inputmode="numeric" placeholder="0"></div>
+        <div class="field"><label>Part warranty (if any)</label><input id="fWarranty" placeholder="e.g. 3 months — leave blank if none"></div>
     <div class="sechd">Intake photos</div>
     <div class="photoRow" id="photoRow"></div>
     <input id="camInput" type="file" accept="image/*" capture="environment" hidden onchange="onPhoto(event)">
@@ -331,12 +332,12 @@ function render(){
 
 /* ---------- add / edit ---------- */
 function openAdd(){editId=null;editPhotos=[];$("editTitle").textContent="New repair job";
-  ["fName","fPhone","fBrand","fImei","fPass","fFault","fEst","fNotes"].forEach(function(i){$(i).value=""});
+  ["fName","fPhone","fBrand","fImei","fPass","fFault","fEst","fWarranty","fNotes"].forEach(function(i){$(i).value=""});
   drawPhotoRow();go("edit")}
 function editCurrent(){var j=current;if(!j)return;editId=j.id;editPhotos=(j.photos||[]).slice();$("editTitle").textContent="Edit job #"+j.token;
   $("fName").value=j.customerName||"";$("fPhone").value=j.customerPhone||"";$("fBrand").value=j.brand||"";
   $("fImei").value=j.imei||"";$("fPass").value=j.devicePass||"";$("fFault").value=j.fault||"";
-  $("fEst").value=j.estimate||"";$("fNotes").value=j.notes||"";drawPhotoRow();go("edit")}
+  $("fEst").value=j.estimate||"";$("fWarranty").value=j.partWarranty||"";$("fNotes").value=j.notes||"";drawPhotoRow();go("edit")}
 function drawPhotoRow(){
   var row=$("photoRow");row.innerHTML="";
   editPhotos.forEach(function(pid,idx){
@@ -358,7 +359,7 @@ function saveJob(){
   var base=editId?all.filter(function(j){return j.id===editId})[0]:null;
   var j=base?Object.assign({},base):{status:"RECEIVED",dateIn:today(),createdAt:Date.now(),token:String((Date.now()%9000)+1000)};
   j.customerName=name;j.customerPhone=$("fPhone").value.trim();j.brand=brand;j.imei=$("fImei").value.trim();
-  j.devicePass=$("fPass").value.trim();j.fault=$("fFault").value.trim();j.estimate=+($("fEst").value.trim())||0;
+  j.devicePass=$("fPass").value.trim();j.fault=$("fFault").value.trim();j.estimate=+($("fEst").value.trim())||0;j.partWarranty=$("fWarranty").value.trim();
   j.notes=$("fNotes").value.trim();j.photos=editPhotos.slice();
   var id=editId||j.id||col().doc().id; j.id=id; var data=Object.assign({},j);delete data.id;
   toast("Saving…");
@@ -374,7 +375,7 @@ function renderDetail(j){
   $("dTok").textContent="#"+j.token;$("dName").textContent=j.customerName||"(no name)";
   var sp=$("dStatus");sp.textContent="● "+j.status;sp.style.color=c;
   $("dDevice").innerHTML=kv("Model",j.brand)+kv("IMEI",j.imei)+kv("Lock / password",j.devicePass)||'<div class="row"><span class="k">No device info</span></div>';
-  var rep=kv("Problem",j.fault)+kv("Received",j.dateIn)+kv("Estimate",j.estimate?("₹"+j.estimate):"")+kv("Phone",j.customerPhone);
+  var rep=kv("Problem",j.fault)+kv("Received",j.dateIn)+kv("Estimate",j.estimate?("₹"+j.estimate):"")+kv("Part warranty",j.partWarranty)+kv("Phone",j.customerPhone);
   if(j.status==="DELIVERED"){rep+=kv("Parts",j.partsUsed)+kv("Parts cost",j.partsCost?("₹"+j.partsCost):"")+kv("Delivered",j.dateOut)+kv("Final charge",j.finalCharge?("₹"+j.finalCharge):"")}
   if(j.notes)rep+=kv("Notes",j.notes);
   $("dRepair").innerHTML=rep;
@@ -417,9 +418,10 @@ function whatsapp(job){
   var nm=j.customerName||"there";
   var sig="\n\nCityikon Mobiles  📱 9596547195";
   var disc="\n\n⚠️ Please collect within 30 days. After 30 days, the device is kept at the owner's risk and Cityikon Mobiles cannot be held responsible for any loss or damage.";
+  var war=j.partWarranty?("\n🛡️ Part warranty: "+j.partWarranty):"";
   var msg;
-  if(j.status==="READY")msg="Hi "+nm+" 🎉\nYour "+dev+" is ready for pickup!\n🎫 Token: #"+j.token+"\n💰 Repair charge: ₹"+amt+"\n\nPlease collect it at your convenience."+disc+sig;
-  else if(j.status==="DELIVERED")msg="Hi "+nm+" 🙏\nThank you! Your "+dev+" (Token #"+j.token+") has been delivered.\n💰 Total paid: ₹"+j.finalCharge+"\n\nWe hope you're happy with the service. See you again!"+sig;
+  if(j.status==="READY")msg="Hi "+nm+" 🎉\nYour "+dev+" (Token #"+j.token+") is ready for pickup."+sig;
+  else if(j.status==="DELIVERED")msg="Hi "+nm+" 🙏\nThank you! Your "+dev+" (Token #"+j.token+") has been delivered.\n💰 Total paid: ₹"+j.finalCharge+war+"\n\nWe hope you're happy with the service. See you again!"+sig;
   else if(j.status==="WAITING PART")msg="Hi "+nm+" 👋\nQuick update on your "+dev+" (Token #"+j.token+"):\nWe're arranging the required part and will resume the repair shortly. Thanks for your patience!"+sig;
   else if(j.status==="IN PROGRESS")msg="Hi "+nm+" 👋\nGood news! Your "+dev+" is now being repaired.\n🎫 Token: #"+j.token+"\nWe'll let you know the moment it's ready."+sig;
   else msg="Hi "+nm+" 👋\nWe've received your "+dev+" for repair.\n🎫 Token: #"+j.token+"\n💰 Estimate: ₹"+amt+"\n\nWe'll keep you updated. Thank you for choosing Cityikon Mobiles!"+disc+sig;
