@@ -105,6 +105,16 @@
   .link{text-align:center;color:var(--brand2);font-weight:700;font-size:14px;padding:14px;cursor:pointer}
   .note{font-size:12.5px;color:var(--muted);background:#fff;border-radius:12px;padding:12px;margin-top:12px;line-height:1.5}
   .note b{color:var(--ink)}
+  /* tactile polish */
+  .btn,.chip,.card,.fab,.statusopt{transition:transform .08s ease, box-shadow .18s ease, background .15s ease}
+  .btn:active{transform:translateY(1px) scale(.994)}
+  .card:active{transform:scale(.99)}
+  .fab:active{transform:scale(.93)}
+  .chip:active{transform:scale(.96)}
+  .statusopt:active{background:#f1f3f7}
+  .field input:focus,.field textarea:focus{box-shadow:0 0 0 3px rgba(251,140,0,.15)}
+  .search:focus{outline:none;box-shadow:0 0 0 3px rgba(251,140,0,.15)}
+  ::selection{background:rgba(251,140,0,.25)}
 </style>
 </head>
 <body>
@@ -403,13 +413,15 @@ function whatsapp(job){
   var j=job||current;var digits=(j.customerPhone||"").replace(/\D/g,"");
   if(!digits){toast("No customer phone saved");return}
   var intl=digits.length===10?("91"+digits):digits;
-  var dev=j.brand||"device";var amt=(j.status==="DELIVERED")?j.finalCharge:j.estimate;
+  var dev=j.brand||"your device";var amt=(j.status==="DELIVERED")?j.finalCharge:j.estimate;
+  var nm=j.customerName||"there";
+  var sig="\n\n— Cityikon Mobiles  📱 9596547195";
   var msg;
-  if(j.status==="READY")msg="Hello "+j.customerName+", your "+dev+" (Token #"+j.token+") is ready for pickup. Repair charge ₹"+amt+". — Cityikon Mobiles";
-  else if(j.status==="DELIVERED")msg="Hello "+j.customerName+", thank you! Your "+dev+" (Token #"+j.token+") has been delivered. Total ₹"+j.finalCharge+". — Cityikon Mobiles";
-  else if(j.status==="WAITING PART")msg="Hello "+j.customerName+", update on your "+dev+" (Token #"+j.token+"): we are arranging the required part and will update you soon. — Cityikon Mobiles";
-  else if(j.status==="IN PROGRESS")msg="Hello "+j.customerName+", your "+dev+" (Token #"+j.token+") is now under repair. We'll let you know as soon as it's ready. — Cityikon Mobiles";
-  else msg="Hello "+j.customerName+", we have received your "+dev+" (Token #"+j.token+") for repair. Estimate ₹"+amt+". We'll update you soon. — Cityikon Mobiles";
+  if(j.status==="READY")msg="Hi "+nm+" 🎉\nYour "+dev+" is ready for pickup!\n🎫 Token: #"+j.token+"\n💰 Repair charge: ₹"+amt+"\n\nPlease collect it at your convenience."+sig;
+  else if(j.status==="DELIVERED")msg="Hi "+nm+" 🙏\nThank you! Your "+dev+" (Token #"+j.token+") has been delivered.\n💰 Total paid: ₹"+j.finalCharge+"\n\nWe hope you're happy with the service — see you again!"+sig;
+  else if(j.status==="WAITING PART")msg="Hi "+nm+" 👋\nQuick update on your "+dev+" (Token #"+j.token+"):\nWe're arranging the required part and will resume the repair shortly. Thanks for your patience!"+sig;
+  else if(j.status==="IN PROGRESS")msg="Hi "+nm+" 👋\nGood news — your "+dev+" is now being repaired.\n🎫 Token: #"+j.token+"\nWe'll let you know the moment it's ready."+sig;
+  else msg="Hi "+nm+" 👋\nWe've received your "+dev+" for repair.\n🎫 Token: #"+j.token+"\n💰 Estimate: ₹"+amt+"\n\nWe'll keep you updated. Thank you for choosing Cityikon Mobiles!"+sig;
   window.open("https://wa.me/"+intl+"?text="+encodeURIComponent(msg),"_blank");
 }
 function callCustomer(){var d=(current.customerPhone||"").replace(/\s/g,"");if(!d){toast("No phone number");return}window.location.href="tel:"+d}
